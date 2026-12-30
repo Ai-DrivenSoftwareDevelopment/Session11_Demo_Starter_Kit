@@ -1,0 +1,130 @@
+MINH CHỨNG THỰC HÀNH TDD (RED -> GREEN -> REFACTOR)
+Dự án: Session11_Demo_Starter_Kit (du-an-mau)
+Công cụ sử dụng: Antigravity IDE (mô hình Gemini Carbon)
+Cách thu thập: Ghi lại prompt từng bước và đầu ra thực tế khi chạy lệnh `npm test` (node --test).
+
+======================================================================
+BƯỚC 0: TRẠNG THÁI BAN ĐẦU (TRƯỚC KHI LÀM)
+======================================================================
+Lệnh chạy: npm test
+
+> test
+> node --test
+
+✔ đặt chồng giờ cùng phòng bị từ chối, lịch cũ còn nguyên (79.8386ms)
+✔ hai lịch liền kề được nhận (19.8257ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+
+
+======================================================================
+BƯỚC 1: RED (VIẾT TEST TRƯỚC, CHƯA SỬA CODE TRONG src/)
+======================================================================
+[Prompt 1]
+Làm theo TDD. Bước này chỉ viết test, chưa sửa code trong src/.
+
+Quy tắc mới: chỉ hủy được lịch chưa bắt đầu.
+1. Hủy lịch chưa bắt đầu thì được: mã 200, lịch thành "Đã hủy".
+2. Hủy lịch đã qua thì bị từ chối: mã 409, lịch vẫn "Đã đặt".
+3. Hủy lịch bắt đầu đúng lúc này cũng bị từ chối: mã 409, lịch vẫn "Đã đặt".
+
+Viết vào tests/cancel.test.js, dùng tests/helper.js có sẵn.
+Mỗi tiêu chí ít nhất một test, tên test ghi số tiêu chí.
+Chạy npm test để xác nhận trạng thái ĐỎ rồi dừng, không commit.
+
+[Thay đổi của Agent]
+- Tạo mới: tests/cancel.test.js (5 test phủ 3 tiêu chí tại mốc đồng hồ cố định 2030-01-15T10:00)
+- Giữ nguyên không sửa: src/app.js, tests/booking.test.js, tests/helper.js
+
+[Kết quả chạy `npm test` - ĐỎ]
+> test
+> node --test
+
+✔ đặt chồng giờ cùng phòng bị từ chối, lịch cũ còn nguyên (82.0553ms)
+✔ hai lịch liền kề được nhận (21.9554ms)
+✔ Tiêu chí 1: hủy lịch chưa bắt đầu trong cùng ngày được chấp nhận (200), lịch thành Đã hủy (89.4217ms)
+✔ Tiêu chí 1: hủy lịch chưa bắt đầu ở ngày sau được chấp nhận (200), lịch thành Đã hủy (25.7545ms)
+✖ Tiêu chí 2: hủy lịch đã qua trong cùng ngày bị từ chối (409), lịch vẫn Đã đặt (16.1272ms)
+✖ Tiêu chí 2: hủy lịch đã qua ở ngày trước bị từ chối (409), lịch vẫn Đã đặt (16.1527ms)
+✖ Tiêu chí 3: hủy lịch bắt đầu đúng lúc này bị từ chối (409), lịch vẫn Đã đặt (12.2823ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 356.1235
+
+✖ failing tests:
+- tests\cancel.test.js:31:1 (Tiêu chí 2 - cùng ngày): AssertionError [ERR_ASSERTION]: 200 !== 409
+- tests\cancel.test.js:43:1 (Tiêu chí 2 - ngày trước): AssertionError [ERR_ASSERTION]: 200 !== 409
+- tests\cancel.test.js:55:1 (Tiêu chí 3 - đúng lúc bắt đầu): AssertionError [ERR_ASSERTION]: 200 !== 409
+
+
+======================================================================
+BƯỚC 2: GREEN (VIẾT CODE VỪA ĐỦ ĐỂ TEST QUA)
+======================================================================
+[Prompt 2]
+Viết code vừa đủ trong src/app.js để cả bộ test qua. Không sửa hoặc xóa file test.
+Nếu cho rằng test sai, dừng lại, nêu test nào, trái tiêu chí nào.
+Chạy npm test, báo kết quả rồi dừng. Không commit.
+
+[Thay đổi của Agent]
+- Sửa src/app.js: thêm kiểm tra `${booking.date}T${booking.start}` <= now() trong nhánh POST /bookings/:id/cancel để trả mã 409 và giữ nguyên trạng thái "Đã đặt".
+- Giữ nguyên không sửa các tệp trong tests/.
+
+[Kết quả chạy `npm test` - XANH]
+> test
+> node --test
+
+✔ đặt chồng giờ cùng phòng bị từ chối, lịch cũ còn nguyên (80.4721ms)
+✔ hai lịch liền kề được nhận (20.191ms)
+✔ Tiêu chí 1: hủy lịch chưa bắt đầu trong cùng ngày được chấp nhận (200), lịch thành Đã hủy (79.8292ms)
+✔ Tiêu chí 1: hủy lịch chưa bắt đầu ở ngày sau được chấp nhận (200), lịch thành Đã hủy (21.8801ms)
+✔ Tiêu chí 2: hủy lịch đã qua trong cùng ngày bị từ chối (409), lịch vẫn Đã đặt (16.931ms)
+✔ Tiêu chí 2: hủy lịch đã qua ở ngày trước bị từ chối (409), lịch vẫn Đã đặt (13.3178ms)
+✔ Tiêu chí 3: hủy lịch bắt đầu đúng lúc này bị từ chối (409), lịch vẫn Đã đặt (13.5336ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 334.7395
+
+
+======================================================================
+BƯỚC 3: REFACTOR (LÀM SẠCH MÃ NGUỒN, KHÔNG ĐỔI HÀNH VI)
+======================================================================
+[Prompt 3]
+Test đang xanh. Dọn phần code vừa thêm trong src/app.js: tách điều kiện "chưa bắt đầu"
+thành một hàm có tên rõ nghĩa. Không đổi hành vi, không sửa file test.
+Chạy lại npm test, báo kết quả rồi dừng. Không commit.
+
+[Thay đổi của Agent]
+- Sửa src/app.js: tách hàm thuần `hasNotStarted(booking, currentTime)` trả về `${booking.date}T${booking.start}` > currentTime và dùng `if (!hasNotStarted(booking, now()))` ở nhánh hủy lịch.
+- Giữ nguyên không sửa các tệp trong tests/.
+
+[Kết quả chạy `npm test` - XANH]
+> test
+> node --test
+
+✔ đặt chồng giờ cùng phòng bị từ chối, lịch cũ còn nguyên (68.6385ms)
+✔ hai lịch liền kề được nhận (19.1608ms)
+✔ Tiêu chí 1: hủy lịch chưa bắt đầu trong cùng ngày được chấp nhận (200), lịch thành Đã hủy (71.9195ms)
+✔ Tiêu chí 1: hủy lịch chưa bắt đầu ở ngày sau được chấp nhận (200), lịch thành Đã hủy (19.0983ms)
+✔ Tiêu chí 2: hủy lịch đã qua trong cùng ngày bị từ chối (409), lịch vẫn Đã đặt (13.665ms)
+✔ Tiêu chí 2: hủy lịch đã qua ở ngày trước bị từ chối (409), lịch vẫn Đã đặt (11.5728ms)
+✔ Tiêu chí 3: hủy lịch bắt đầu đúng lúc này bị từ chối (409), lịch vẫn Đã đặt (12.2815ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 307.778
